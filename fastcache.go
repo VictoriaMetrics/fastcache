@@ -144,7 +144,7 @@ func New(maxBytes int) *Cache {
 // (k, v) entries with summary size exceeding 64KB aren't stored in the cache.
 // SetBig can be used for storing entries exceeding 64KB.
 //
-// k and v contents may be modified after returning from Set.
+// Set copies stored keys and values. The caller may reuse or change k and v after Set returns.
 func (c *Cache) Set(k, v []byte) {
 	h := xxhash.Sum64(k)
 	idx := h % bucketsCount
@@ -157,7 +157,7 @@ func (c *Cache) Set(k, v []byte) {
 //
 // Get returns only values stored in c via Set.
 //
-// k contents may be modified after returning from Get.
+// The caller may reuse or change k after Get returns.
 func (c *Cache) Get(dst, k []byte) []byte {
 	h := xxhash.Sum64(k)
 	idx := h % bucketsCount
@@ -184,7 +184,7 @@ func (c *Cache) Has(k []byte) bool {
 
 // Del deletes value for the given k from the cache.
 //
-// k contents may be modified after returning from Del.
+// The caller may reuse or change k after Del returns.
 func (c *Cache) Del(k []byte) {
 	h := xxhash.Sum64(k)
 	idx := h % bucketsCount
