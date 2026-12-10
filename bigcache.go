@@ -32,7 +32,8 @@ const maxKeyLen = chunkSize - 16 - 4 - 1
 //
 // It is safe to store entries smaller than 64KB with SetBig.
 //
-// k and v contents may be modified after returning from SetBig.
+// SetBig copies stored keys and values. The caller may reuse or change k and v
+// after SetBig returns.
 func (c *Cache) SetBig(k, v []byte) {
 	atomic.AddUint64(&c.bigStats.SetBigCalls, 1)
 	if len(k) > maxKeyLen {
@@ -71,7 +72,7 @@ func (c *Cache) SetBig(k, v []byte) {
 // GetBig returns only values stored via SetBig. It doesn't work
 // with values stored via other methods.
 //
-// k contents may be modified after returning from GetBig.
+// The caller may reuse or change k after GetBig returns.
 func (c *Cache) GetBig(dst, k []byte) (r []byte) {
 	atomic.AddUint64(&c.bigStats.GetBigCalls, 1)
 	subkey := getSubkeyBuf()
